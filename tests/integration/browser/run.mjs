@@ -197,8 +197,13 @@ await check('pauses on Escape or lost capture, forgetting held keys, and resumes
   await page.keyboard.up('KeyW');
   await page.getByRole('button', { name: 'Resume' }).click();
   await waitForState(page, 'running');
-  await page.waitForTimeout(300);
-  assert.ok(Math.abs((await player(page)).z - paused.z) < 0.6, 'the held key should be forgotten');
+  // Forgetting the held key means no new forward input: residual momentum alone
+  // must decay to a complete stop within ~0.82 m at default speed and friction.
+  await page.waitForFunction(() => {
+    const { x, z } = window.ethics.engine.player.controller.motion.velocity;
+    return x === 0 && z === 0;
+  }, null, { timeout: 10000 });
+  assert.ok(Math.abs((await player(page)).z - paused.z) < 1.2, 'the held key should be forgotten');
 });
 
 await check('falls back to drag-to-look when pointer lock is refused', async (page) => {
