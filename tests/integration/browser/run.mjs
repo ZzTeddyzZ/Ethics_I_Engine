@@ -189,16 +189,30 @@ await check('collides with walls', async (page) => {
 await check('pauses on Escape or lost capture, forgetting held keys, and resumes', async (page) => {
   await enter(page);
   await page.keyboard.down('KeyW');
+  // Confirm the held key is driving the player before capture is lost.
+  const start = await player(page);
+  await page.waitForFunction((z) => window.ethics.engine.player.position.z > z + 0.5, start.z);
+  assert.equal(await page.evaluate(() => window.ethics.engine.input.isDown('move.forward')), true);
+
+  // Lose pointer lock without releasing KeyW: the engine must clear held input itself.
   await page.evaluate(() => document.exitPointerLock());
   await waitForState(page, 'paused');
+  assert.equal(await page.evaluate(() => window.ethics.engine.input.isDown('move.forward')), false);
   const paused = await player(page);
   await page.waitForTimeout(300);
   assert.deepEqual(await player(page), paused);
-  await page.keyboard.up('KeyW');
+
+  // Resume with KeyW still physically down; only cleared input can stop the player.
   await page.getByRole('button', { name: 'Resume' }).click();
   await waitForState(page, 'running');
-  await page.waitForTimeout(300);
-  assert.ok(Math.abs((await player(page)).z - paused.z) < 0.6, 'the held key should be forgotten');
+  // Forgetting the held key means no new forward input: residual momentum alone
+  // must decay to a complete stop within ~0.82 m at default speed and friction.
+  await page.waitForFunction(() => {
+    const { x, z } = window.ethics.engine.player.controller.motion.velocity;
+    return x === 0 && z === 0;
+  }, null, { timeout: 10000 });
+  assert.ok(Math.abs((await player(page)).z - paused.z) < 1.2, 'the held key should be forgotten');
+  await page.keyboard.up('KeyW');
 });
 
 await check('falls back to drag-to-look when pointer lock is refused', async (page) => {
@@ -241,10 +255,12 @@ await check('follows window resizes', async (page) => {
 });
 
 await check('rebinds a control and remembers it', async (page) => {
+  await page.getByRole('tab', { name: 'Keys' }).click();
   await page.getByRole('button', { name: /^Jump, or rise/ }).click();
   await page.keyboard.press('KeyJ');
   await page.getByRole('button', { name: /^Jump, or rise.*: J\./ }).waitFor();
   await page.reload();
+  await page.getByRole('tab', { name: 'Keys' }).click();
   await page.getByRole('button', { name: /^Jump, or rise.*: J\./ }).waitFor();
   await enter(page);
   await page.keyboard.press('KeyJ');
