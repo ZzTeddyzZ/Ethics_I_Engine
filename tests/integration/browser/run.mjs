@@ -241,10 +241,12 @@ await check('follows window resizes', async (page) => {
 });
 
 await check('rebinds a control and remembers it', async (page) => {
+  await page.getByRole('tab', { name: 'Keys' }).click();
   await page.getByRole('button', { name: /^Jump, or rise/ }).click();
   await page.keyboard.press('KeyJ');
   await page.getByRole('button', { name: /^Jump, or rise.*: J\./ }).waitFor();
   await page.reload();
+  await page.getByRole('tab', { name: 'Keys' }).click();
   await page.getByRole('button', { name: /^Jump, or rise.*: J\./ }).waitFor();
   await enter(page);
   await page.keyboard.press('KeyJ');
