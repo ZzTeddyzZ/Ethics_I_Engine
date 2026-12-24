@@ -1,4 +1,7 @@
 /** Counts and timings of the last frame. Anything that cannot be measured is null, never zero. */
+// Babylon.js 9.40.0 registers getGPUFrameTimeCounter on AbstractEngine here.
+// engine.query registers captureGPUFrameTime, which calls that method.
+import '@babylonjs/core/Engines/AbstractEngine/abstractEngine.timeQuery';
 import '@babylonjs/core/Engines/Extensions/engine.query';
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { EngineInstrumentation } from '@babylonjs/core/Instrumentation/engineInstrumentation';
@@ -32,8 +35,19 @@ export class RenderDiagnostics {
     private readonly scene: Scene,
   ) {
     this.sceneMeasure = new SceneInstrumentation(scene);
-    this.engineMeasure = engine.getCaps().timerQuery ? new EngineInstrumentation(engine) : null;
-    if (this.engineMeasure) this.engineMeasure.captureGPUFrameTime = true;
+    // GPU timing is an optional diagnostic. Engines or drivers without usable
+    // timer queries must not prevent the renderer from initializing.
+    let engineMeasure: EngineInstrumentation | null = null;
+    if (engine.getCaps().timerQuery && typeof engine.getGPUFrameTimeCounter === 'function') {
+      try {
+        engineMeasure = new EngineInstrumentation(engine);
+        engineMeasure.captureGPUFrameTime = true;
+      } catch {
+        engineMeasure?.dispose();
+        engineMeasure = null;
+      }
+    }
+    this.engineMeasure = engineMeasure;
   }
 
   read(): RenderStats {
@@ -47,7 +61,15 @@ export class RenderDiagnostics {
       const pixel = 4 * (TYPE_BYTES[type] ?? 1) * Math.max(1, samples);
       bytes += width * height * pixel * (isCube ? 6 : 1) * (generateMipMaps ? 4 / 3 : 1);
     }
-    const gpu = this.engineMeasure?.gpuFrameTimeCounter.lastSecAverage ?? 0;
+    let gpuMs: number | null = null;
+    if (this.engineMeasure) {
+      try {
+        const nanoseconds = this.engineMeasure.gpuFrameTimeCounter.lastSecAverage;
+        if (nanoseconds > 0) gpuMs = nanoseconds / 1e6;
+      } catch {
+        // A driver may advertise timer queries without returning usable samples.
+      }
+    }
     return {
       width: engine.getRenderWidth(true),
       height: engine.getRenderHeight(true),
@@ -57,7 +79,7 @@ export class RenderDiagnostics {
       lights: { on: lights.length, withShadows: lights.filter((light) => light.getShadowGenerator()).length },
       textures: textures.length,
       estimatedTextureMegabytes: bytes / 1048576,
-      gpuMs: gpu > 0 ? gpu / 1e6 : null,
+      gpuMs,
     };
   }
 
