@@ -44,9 +44,17 @@ jobs:
 
       # Runs typecheck, headless tests, production build, and the 23 browser checks in order.
       - name: Run full verification sequence
-        run: npm run verify
+        id: verify
+        run: npm run verify 2>&1 | tee verify.log
         env:
           SCREENSHOTS: ${{ inputs.screenshots && '.shots' || '' }}
+
+      - name: Report verification failures
+        if: failure() && steps.verify.outcome == 'failure'
+        run: |
+          grep -E 'FAIL|Error|Test Files|Tests |passed, |browserType' verify.log | tail -20 | while IFS= read -r line; do
+            echo "::error::$line"
+          done || true
 
       - name: Upload browser screenshots
         if: ${{ (failure() || inputs.screenshots) && hashFiles('.shots/**') != '' }}
