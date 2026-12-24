@@ -1,0 +1,58 @@
+name: Verify
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Capture browser screenshots (.shots) and upload them as an artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Cancel superseded PR runs, but let every push to main finish its verification.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Typecheck, tests, build and browser acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # package.json supports ^20.19.0 || >=22.12.0; cache keyed by package-lock.json.
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Install Chromium and OS dependencies for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Runs typecheck, headless tests, production build, and the 23 browser checks in order.
+      - name: Run full verification sequence
+        run: npm run verify
+        env:
+          SCREENSHOTS: ${{ inputs.screenshots && '.shots' || '' }}
+
+      - name: Upload browser screenshots
+        if: ${{ (failure() || inputs.screenshots) && hashFiles('.shots/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: .shots
+          if-no-files-found: ignore
+          retention-days: 7

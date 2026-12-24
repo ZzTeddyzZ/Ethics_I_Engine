@@ -18,6 +18,24 @@ On Linux, Chromium may also need system libraries:
 npx playwright install --with-deps chromium
 ```
 
+## Complete verification sequence
+
+On a clean checkout, with Chromium installed:
+
+```sh
+npm ci
+npx playwright install --with-deps chromium   # once per machine
+npm run verify
+```
+
+`npm run verify` runs `npm run typecheck && npm test && npm run build && npm run test:browser` in that order. A change is considered verified only when all four stages complete successfully, including the browser acceptance checks; a passing typecheck, headless suite, or build alone is not sufficient. For browser-only reproduction, run `npm run build` followed by `npm run test:browser`, since the harness requires `dist/index.html`.
+
+## GitHub Actions CI
+
+`.github/workflows/verify.yml` runs the same sequence automatically on pull requests targeting `main`, pushes to `main`, and manual `workflow_dispatch` requests. It uses Node.js 22 with npm caching, `npm ci` against the lockfile, `npx playwright install --with-deps chromium`, and a single `npm run verify` step so CI and local verification cannot drift. The job has a 30-minute timeout, read-only `contents` permission, and cancels superseded PR runs while letting every `main` push finish.
+
+To investigate a CI failure, open the failing run from the pull request's Checks tab and read the step log: `npm run verify` prints the failing stage and the name of any failed browser check. For visual or browser failures, trigger **Run workflow** with *Capture browser screenshots* enabled (or set `SCREENSHOTS=.shots` locally) and download the `browser-screenshots` artifact. Confirm whether the failure reproduces locally on the same commit before changing code; do not weaken assertions to make CI pass.
+
 The browser harness uses Chromium with software-WebGL flags. It is an acceptance harness, not a hardware performance benchmark. Set `SCREENSHOTS=.shots` to save views. `ONLY=<pattern>` can filter browser checks by name.
 
 ## Current test map
@@ -70,4 +88,4 @@ Report separately:
 5. Browser tests completed.
 6. Human visual/gameplay review completed.
 
-A test file existing is not evidence that it passed in the current session. A software-rendering benchmark is not a real-GPU performance result.
+A test file existing is not evidence that it passed in the current session. A green GitHub Actions run is evidence that the full automated sequence passed on that commit and runner; it does not replace human visual/gameplay review. A software-rendering benchmark is not a real-GPU performance result.
