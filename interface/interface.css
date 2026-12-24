@@ -1,0 +1,312 @@
+/* Engine interface styles. Games restyle by overriding the --ethics-* properties. */
+.ethics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  touch-action: none;
+}
+
+.ethics-hud {
+  --ethics-ink: #12171a;
+  --ethics-paper: #f1f3ef;
+  --ethics-muted: #b4bdb9;
+  --ethics-signal: #f2c12e;
+  --ethics-label-font: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --ethics-data-font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: var(--ethics-paper);
+  font: 14px/1.4 var(--ethics-label-font);
+}
+
+.ethics-hud[hidden],
+.ethics-hud [hidden] {
+  display: none;
+}
+
+.ethics-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+
+.ethics-crosshair path {
+  fill: none;
+  stroke: var(--ethics-paper);
+  stroke-width: 2;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9));
+}
+
+.ethics-guide {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 14px;
+  background: rgb(18 23 26 / 0.78);
+  border-radius: 4px;
+}
+
+.ethics-guide dt {
+  display: flex;
+  gap: 3px;
+}
+
+.ethics-guide dd {
+  margin: 0;
+}
+
+.ethics-guide kbd {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid rgb(241 243 239 / 0.45);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+.ethics-notice {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  max-width: min(90%, 480px);
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--ethics-signal);
+  color: var(--ethics-ink);
+  text-align: center;
+}
+
+.ethics-overlay {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 264px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgb(18 23 26 / 0.86);
+  font: 12px/1.5 var(--ethics-data-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.ethics-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-bottom: 8px;
+}
+
+.ethics-overlay section + section {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgb(241 243 239 / 0.16);
+}
+
+.ethics-overlay-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.ethics-overlay-row span:first-child {
+  color: var(--ethics-muted);
+}
+
+.ethics-overlay-row span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .ethics-overlay {
+    right: 8px;
+    top: 8px;
+    width: 216px;
+    font-size: 11px;
+  }
+
+  .ethics-guide {
+    left: 8px;
+    bottom: 8px;
+    font-size: 12px;
+  }
+}
+
+.ethics-overlay-title {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--ethics-muted);
+}
+
+.ethics-overlay-current {
+  color: var(--ethics-signal);
+}
+
+/* Combat and weapon widgets. */
+.ethics-weapon {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-width: 190px;
+  padding: 8px 14px 10px;
+  border-radius: 4px;
+  background: rgb(18 23 26 / 0.78);
+  text-align: right;
+}
+
+.ethics-slots {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ethics-muted);
+}
+
+.ethics-slot-active {
+  color: var(--ethics-signal);
+}
+
+.ethics-ammo {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ethics-ammo-empty {
+  color: #ff7a5c;
+}
+
+.ethics-reload {
+  height: 3px;
+  background: var(--ethics-signal);
+  transform-origin: left;
+}
+
+.ethics-health {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 200px;
+  margin-left: -100px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background:
+    linear-gradient(#5f9e8f, #5f9e8f) no-repeat bottom left / var(--ethics-fill, 100%) 3px,
+    rgb(18 23 26 / 0.78);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ethics-wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgb(190 40 30 / 0.9) 100%);
+}
+
+.ethics-hitmarker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  opacity: 0;
+  transform: rotate(45deg);
+  background:
+    linear-gradient(var(--ethics-paper), var(--ethics-paper)) center / 2px 100% no-repeat,
+    linear-gradient(var(--ethics-paper), var(--ethics-paper)) center / 100% 2px no-repeat;
+  -webkit-mask: radial-gradient(circle, transparent 6px, #000 7px);
+  mask: radial-gradient(circle, transparent 6px, #000 7px);
+}
+
+.ethics-hitmarker-kill {
+  background:
+    linear-gradient(#ff7a5c, #ff7a5c) center / 3px 100% no-repeat,
+    linear-gradient(#ff7a5c, #ff7a5c) center / 100% 3px no-repeat;
+}
+
+.ethics-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 24px);
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+
+.ethics-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgb(18 23 26 / 0.82);
+  font: 11px/1.4 var(--ethics-data-font);
+  text-align: center;
+  white-space: pre;
+}
+
+@media (max-width: 640px) {
+  .ethics-health {
+    bottom: 96px;
+  }
+
+  .ethics-slots {
+    display: none;
+  }
+}
+
+/* Short windows: keep the panels clear of the middle of the view. */
+@media (max-height: 620px) {
+  .ethics-guide {
+    gap: 2px 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .ethics-guide kbd {
+    font-size: 10px;
+  }
+
+  .ethics-overlay {
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .ethics-overlay canvas {
+    height: 22px;
+    margin-bottom: 4px;
+  }
+
+  .ethics-overlay section + section {
+    margin-top: 3px;
+    padding-top: 3px;
+  }
+
+  .ethics-ammo {
+    font-size: 22px;
+  }
+}

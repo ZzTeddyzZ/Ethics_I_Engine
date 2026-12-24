@@ -1,0 +1,16 @@
+export * from './CollisionWorld';
+export { BrushCollisionWorld } from './BrushCollisionWorld';
+export { TRACE_EPSILON } from './Brush';
+export * from './KinematicMover';
+export * from './recovery';
+export * from './backend/types';
+export { HavokBackend, type HavokBackendOptions } from './backend/babylon/HavokBackend';
+export { loadHavok } from './backend/babylon/havokLoader';
+export * from './layers';
+export * from './materials';
+export * from './geometry';
+export * from './components';
+export * from './PhysicsWorld';
+export * from './PhysicsService';
+export * from './platforms';
+export * from './debug';
