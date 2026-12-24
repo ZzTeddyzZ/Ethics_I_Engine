@@ -1,0 +1,15 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+@theme {
+  --font-sans: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --color-ink: #12171a;
+  --color-paper: #f1f3ef;
+  --color-muted: #b4bdb9;
+  --color-signal: #f2c12e;
+  --color-signal-bright: #ffd65c;
+}
+
+:root {
+  color-scheme: dark;
+}

@@ -1,0 +1,364 @@
+{
+  "name": "Ethics I Engine",
+  "version": "0.2.0",
+  "apiVersion": 2,
+  "stage": "pre-release-development-snapshot",
+  "versioning": "Semantic Versioning. Before 1.0.0, minor versions may break compatibility. apiVersion increments when a documented public interface changes incompatibly.",
+  "runtime": {
+    "platform": "browser",
+    "renderer": "Babylon.js WebGL 2",
+    "physics": "Babylon.js Physics V2 with Havok WebAssembly",
+    "input": [
+      "keyboard",
+      "mouse"
+    ],
+    "audio": "Web Audio API synthesized sounds",
+    "requires": [
+      "WebGL 2",
+      "ES2022",
+      "WebAssembly",
+      "keyboard",
+      "mouse"
+    ],
+    "testedIn": [
+      "Playwright Chromium harness configured for software WebGL2; run current browser tests before release"
+    ],
+    "notTestedIn": [
+      "Firefox",
+      "Safari",
+      "mobile/touch devices",
+      "gamepads",
+      "representative hardware-GPU performance matrix"
+    ],
+    "development": "Node.js ^20.19.0 or >=22.12.0"
+  },
+  "language": {
+    "name": "TypeScript",
+    "version": "5.9.3",
+    "strict": true
+  },
+  "rendering": {
+    "library": "Babylon.js",
+    "package": "@babylonjs/core",
+    "version": "9.40.0",
+    "api": "WebGL2",
+    "webgpu": "not implemented"
+  },
+  "physics": {
+    "backend": "Havok via Babylon.js Physics V2",
+    "package": "@babylonjs/havok",
+    "version": "1.3.14",
+    "deterministic": false,
+    "wasm": "vendored in engine/physics/backend/babylon/havokWasm.data.ts"
+  },
+  "dependencies": {
+    "engine": [
+      "@babylonjs/core",
+      "@babylonjs/havok"
+    ],
+    "applicationShell": [
+      "react",
+      "react-dom"
+    ],
+    "runtime": {
+      "@babylonjs/core": "9.40.0",
+      "@babylonjs/havok": "1.3.14",
+      "react": "19.2.6",
+      "react-dom": "19.2.6"
+    },
+    "development": {
+      "@tailwindcss/vite": "4.1.17",
+      "@types/node": "22.19.17",
+      "@types/react": "19.2.7",
+      "@types/react-dom": "19.2.3",
+      "@vitejs/plugin-react": "5.1.1",
+      "playwright": "1.66.1",
+      "tailwindcss": "4.1.17",
+      "typescript": "5.9.3",
+      "vite": "7.3.8",
+      "vite-plugin-singlefile": "2.3.0",
+      "vitest": "4.1.12"
+    }
+  },
+  "entryPoints": {
+    "engine": "engine/index.ts",
+    "game": "game/game.ts",
+    "application": "src/App.tsx",
+    "minimalExample": "examples/basic_fps/main.ts"
+  },
+  "statusMeanings": {
+    "implemented": "Implementation exists and relevant tests or application integration are present; release verification still requires actually running the checks.",
+    "partial": "Useful implementation exists, but coverage, completeness or platform support has named gaps.",
+    "planned": "No implementation exists in this archive."
+  },
+  "capabilities": [
+    {
+      "id": "runtime.lifecycle",
+      "status": "implemented",
+      "verification": [
+        "tests/core/runtime.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "runtime.fixed-step",
+      "status": "implemented",
+      "verification": [
+        "tests/core/fixedStep.test.ts",
+        "tests/integration/frameRate.test.ts"
+      ]
+    },
+    {
+      "id": "rendering.webgl2-runtime",
+      "status": "implemented",
+      "verification": [
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "rendering.resize",
+      "status": "implemented",
+      "verification": [
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "rendering.materials-pbr",
+      "status": "partial",
+      "verification": [],
+      "notes": "Material library and PBR presets exist; no dedicated automated visual regression suite."
+    },
+    {
+      "id": "rendering.lighting-shadows",
+      "status": "partial",
+      "verification": [],
+      "notes": "Light rig and shadow configuration exist; visual output needs browser/GPU release review."
+    },
+    {
+      "id": "rendering.reflections-post-processing",
+      "status": "partial",
+      "verification": [],
+      "notes": "Environment reflections and post-processing services exist; no dedicated automated visual regression suite."
+    },
+    {
+      "id": "rendering.quality-profiles",
+      "status": "implemented",
+      "verification": [],
+      "notes": "Low/medium/high/ultra profiles are implemented and used by the Rendering Laboratory; no direct unit test is listed."
+    },
+    {
+      "id": "rendering.custom-shaders-webgl2",
+      "status": "partial",
+      "verification": [],
+      "notes": "Shader manager and five built-in WebGL2 definitions exist; no dedicated automated shader compilation/visual test suite."
+    },
+    {
+      "id": "rendering.webgpu",
+      "status": "planned",
+      "verification": [],
+      "notes": "RenderSystem currently creates Babylon WebGL Engine; WebGPU rendering is not implemented."
+    },
+    {
+      "id": "rendering.model-import",
+      "status": "planned",
+      "verification": [],
+      "notes": "No glTF/GLB loader or general model-import pipeline is included."
+    },
+    {
+      "id": "rendering.external-textures",
+      "status": "partial",
+      "verification": [],
+      "notes": "TextureLibrary supports URL-based image texture caching; there is no general asset manager."
+    },
+    {
+      "id": "input.keyboard-mouse-actions",
+      "status": "implemented",
+      "verification": [
+        "tests/core/input.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "input.pointer-lock-drag-fallback",
+      "status": "implemented",
+      "verification": [
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "input.gamepad",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "input.touch",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "physics.brush-collision",
+      "status": "implemented",
+      "verification": [
+        "tests/core/collision.test.ts",
+        "tests/movement/controller.test.ts",
+        "tests/integration/laboratory.test.ts"
+      ]
+    },
+    {
+      "id": "physics.havok-rigid-bodies",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/backend.test.ts",
+        "tests/physics/world.test.ts",
+        "tests/physics/vendored.test.ts"
+      ]
+    },
+    {
+      "id": "physics.constraints-and-events",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/backend.test.ts"
+      ]
+    },
+    {
+      "id": "physics.moving-platforms",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/platforms.test.ts",
+        "tests/physics/phase3.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "physics.player-dynamic-interaction",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/boxInteraction.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "physics.explosions-destruction",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/phase3.test.ts",
+        "tests/combat/damage.test.ts"
+      ]
+    },
+    {
+      "id": "player.walk-jump-collision",
+      "status": "implemented",
+      "verification": [
+        "tests/movement/controller.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "player.sprint-crouch-slide-air-control",
+      "status": "implemented",
+      "verification": [
+        "tests/movement/abilities.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "player.moving-surface-support",
+      "status": "implemented",
+      "verification": [
+        "tests/physics/platforms.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "entities.registry-components",
+      "status": "implemented",
+      "verification": [
+        "tests/core/developer.test.ts",
+        "tests/core/architecture.test.ts"
+      ]
+    },
+    {
+      "id": "world.level-definitions",
+      "status": "implemented",
+      "verification": [
+        "tests/integration/laboratory.test.ts",
+        "tests/integration/facility.test.ts"
+      ]
+    },
+    {
+      "id": "weapons.hitscan-projectile-melee",
+      "status": "implemented",
+      "verification": [
+        "tests/weapons/weapons.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "combat.damage",
+      "status": "implemented",
+      "verification": [
+        "tests/combat/damage.test.ts"
+      ]
+    },
+    {
+      "id": "enemies.perception-navigation-states",
+      "status": "implemented",
+      "verification": [
+        "tests/enemies/ai.test.ts",
+        "tests/enemies/aiLab.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "audio.synthesized-web-audio",
+      "status": "partial",
+      "verification": [],
+      "notes": "AudioSystem synthesizes short Web Audio sounds; no dedicated audio tests or imported-asset pipeline."
+    },
+    {
+      "id": "interaction.framework",
+      "status": "planned",
+      "verification": [],
+      "notes": "Only engine/interaction/README.md exists; no InteractionSystem is exported."
+    },
+    {
+      "id": "developer.overlay-commands",
+      "status": "implemented",
+      "verification": [
+        "tests/core/developer.test.ts",
+        "tests/integration/browser/run.mjs"
+      ]
+    },
+    {
+      "id": "developer.physics-ai-render-diagnostics",
+      "status": "partial",
+      "verification": [],
+      "notes": "Subsystem diagnostic systems are present; no single automated visual/diagnostic integration suite."
+    },
+    {
+      "id": "developer.text-console",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "developer.entity-inspector",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "assets.general-resource-manager",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "save-game.framework",
+      "status": "planned",
+      "verification": []
+    },
+    {
+      "id": "networking.multiplayer",
+      "status": "planned",
+      "verification": []
+    }
+  ]
+}
