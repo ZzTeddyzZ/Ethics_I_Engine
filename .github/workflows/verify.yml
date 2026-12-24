@@ -64,7 +64,10 @@ jobs:
         if: failure() && steps.verify.outcome == 'failure'
         shell: bash
         run: |
-          grep -E 'FAIL|Error|Test Files|Tests |passed, |browserType' verify.log | tail -20 | while IFS= read -r line; do
+          {
+            grep -E 'FAIL|Error|Test Files|Tests |passed, |browserType' verify.log | tail -20
+            grep -A4 'FAIL  ' verify.log | tail -24
+          } | while IFS= read -r line; do
             echo "::error::$line"
           done || true
 
